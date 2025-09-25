@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Transfer Money - Group 12 Bank{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="mb-0"><i class="fas fa-exchange-alt me-2"></i>Transfer Money</h3>
+            </div>
+            <div class="card-body">
+                {% if error %}
+                <div class="alert alert-danger" role="alert">
+                    <i class="fas fa-exclamation-circle me-2"></i>{{ error }}
+                </div>
+                {% endif %}
+
+                {% if success %}
+                <div class="alert alert-success" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>{{ success }}
+                </div>
+                {% endif %}
+
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="from_account" class="form-label">From Account</label>
+                        <select class="form-select" id="from_account" name="from_account" required>
+                            <option value="">Select account...</option>
+                            <option value="CHECKING">Checking Account (****1234)</option>
+                            <option value="SAVINGS">Savings Account (****5678)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="to_account" class="form-label">To Account</label>
+                        <input type="text" class="form-control" id="to_account" name="to_account" 
+                               placeholder="Enter recipient account number" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="amount" class="form-label">Amount</label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="number" class="form-control" id="amount" name="amount" 
+                                   step="0.01" min="0.01" placeholder="0.00" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description (Optional)</label>
+                        <input type="text" class="form-control" id="description" name="description" 
+                               placeholder="Enter transfer description">
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-paper-plane me-2"></i>Send Transfer
+                        </button>
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Transfer Guidelines -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Transfer Guidelines</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        <strong>Daily Limit:</strong> $5,000 maximum per day
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        <strong>Processing Time:</strong> Instant for same-bank transfers
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        <strong>Fees:</strong> No fees for transfers over $100
+                    </li>
+                    <li class="mb-0">
+                        <i class="fas fa-shield-alt text-primary me-2"></i>
+                        <strong>Security:</strong> All transfers are encrypted and monitored
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

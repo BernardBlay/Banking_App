@@ -1,0 +1,32 @@
+{
+  "users": [
+    {
+      "user_id": "USER_000001",
+      "username": "Ben",
+      "email": "bernardblay123@gmail.com",
+      "full_name": "Bernard",
+      "phone": "+233532650763",
+      "address": "Tarkwa",
+      "date_of_birth": "2005-23-05",
+      "national_id": "GHA-728121676-6",
+      "biometric_enabled": false,
+      "created_date": "2025-09-25T03:21:09.546647+00:00",
+      "last_login": null,
+      "is_active": true
+    },
+    {
+      "user_id": "USER_000002",
+      "username": "Diarra",
+      "email": "bernardblay13@gmail.com",
+      "full_name": "Bern Blay",
+      "phone": "0559115585",
+      "address": "",
+      "date_of_birth": "",
+      "national_id": "",
+      "biometric_enabled": false,
+      "created_date": "2025-09-25T03:22:27.812076+00:00",
+      "last_login": null,
+      "is_active": true
+    }
+  ]
+}

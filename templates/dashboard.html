@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Group 12 Bank{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-tachometer-alt me-2"></i>Dashboard</h2>
+            <div class="text-end">
+                <p class="mb-0">Welcome back, <strong>{{ user.full_name }}</strong>!</p>
+                <small class="text-muted">User ID: {{ user.username }}</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Account Summary -->
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-wallet me-2"></i>Account Summary</h5>
+            </div>
+            <div class="card-body">
+                <div id="accounts-container">
+                    <div class="text-center">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-2">Loading accounts...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('transfer') }}" class="btn btn-primary">
+                        <i class="fas fa-exchange-alt me-2"></i>Transfer Money
+                    </a>
+                    <button class="btn btn-outline-primary" onclick="loadTransactions()">
+                        <i class="fas fa-history me-2"></i>View Transactions
+                    </button>
+                    <button class="btn btn-outline-primary">
+                        <i class="fas fa-credit-card me-2"></i>Manage Cards
+                    </button>
+                    <button class="btn btn-outline-primary">
+                        <i class="fas fa-cog me-2"></i>Account Settings
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Transactions -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-history me-2"></i>Recent Transactions</h5>
+            </div>
+            <div class="card-body">
+                <div id="transactions-container">
+                    <div class="text-center">
+                        <div class="spinner-border spinner-border-sm text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-2 small">Loading transactions...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Transactions Modal -->
+<div class="modal fade" id="transactionsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-history me-2"></i>Transaction History</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="modal-transactions-container">
+                    <div class="text-center">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Load accounts on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        loadAccounts();
+        loadRecentTransactions();
+    });
+
+    function loadAccounts() {
+        fetch('/api/accounts')
+            .then(response => response.json())
+            .then(data => {
+                const container = document.getElementById('accounts-container');
+                if (data.accounts && data.accounts.length > 0) {
+                    let html = '<div class="row g-3">';
+                    data.accounts.forEach(account => {
+                        html += `
+                            <div class="col-md-6">
+                                <div class="card border-primary">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div>
+                                                <h6 class="card-title text-primary">${account.type}</h6>
+                                                <p class="card-text small text-muted">${account.account_number}</p>
+                                            </div>
+                                            <div class="text-end">
+                                                <h5 class="text-success mb-0">$${account.balance.toLocaleString()}</h5>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    html += '</div>';
+                    container.innerHTML = html;
+                } else {
+                    container.innerHTML = '<p class="text-muted">No accounts found.</p>';
+                }
+            })
+            .catch(error => {
+                document.getElementById('accounts-container').innerHTML = 
+                    '<div class="alert alert-danger">Error loading accounts.</div>';
+            });
+    }
+
+    function loadRecentTransactions() {
+        fetch('/api/transactions')
+            .then(response => response.json())
+            .then(data => {
+                const container = document.getElementById('transactions-container');
+                if (data.transactions && data.transactions.length > 0) {
+                    let html = '';
+                    data.transactions.slice(0, 3).forEach(transaction => {
+                        const amountClass = transaction.type === 'credit' ? 'text-success' : 'text-danger';
+                        const icon = transaction.type === 'credit' ? 'fa-arrow-down' : 'fa-arrow-up';
+                        html += `
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div>
+                                    <p class="mb-0 small">${transaction.description}</p>
+                                    <small class="text-muted">${transaction.date}</small>
+                                </div>
+                                <div class="text-end">
+                                    <span class="${amountClass}">
+                                        <i class="fas ${icon} me-1"></i>$${Math.abs(transaction.amount).toFixed(2)}
+                                    </span>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    html += '<div class="text-center mt-3"><button class="btn btn-sm btn-outline-primary" onclick="loadTransactions()">View All</button></div>';
+                    container.innerHTML = html;
+                } else {
+                    container.innerHTML = '<p class="text-muted small">No recent transactions.</p>';
+                }
+            })
+            .catch(error => {
+                document.getElementById('transactions-container').innerHTML = 
+                    '<p class="text-danger small">Error loading transactions.</p>';
+            });
+    }
+
+    function loadTransactions() {
+        const modal = new bootstrap.Modal(document.getElementById('transactionsModal'));
+        const container = document.getElementById('modal-transactions-container');
+        
+        container.innerHTML = `
+            <div class="text-center">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+            </div>
+        `;
+        
+        modal.show();
+        
+        fetch('/api/transactions')
+            .then(response => response.json())
+            .then(data => {
+                if (data.transactions && data.transactions.length > 0) {
+                    let html = '<div class="table-responsive"><table class="table table-hover">';
+                    html += '<thead><tr><th>Date</th><th>Description</th><th>Amount</th></tr></thead><tbody>';
+                    
+                    data.transactions.forEach(transaction => {
+                        const amountClass = transaction.type === 'credit' ? 'text-success' : 'text-danger';
+                        const amountIcon = transaction.type === 'credit' ? '+' : '-';
+                        html += `
+                            <tr>
+                                <td>${transaction.date}</td>
+                                <td>${transaction.description}</td>
+                                <td class="${amountClass}">${amountIcon}$${Math.abs(transaction.amount).toFixed(2)}</td>
+                            </tr>
+                        `;
+                    });
+                    
+                    html += '</tbody></table></div>';
+                    container.innerHTML = html;
+                } else {
+                    container.innerHTML = '<p class="text-muted">No transactions found.</p>';
+                }
+            })
+            .catch(error => {
+                container.innerHTML = '<div class="alert alert-danger">Error loading transactions.</div>';
+            });
+    }
+</script>
+{% endblock %}

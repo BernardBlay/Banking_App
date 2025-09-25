@@ -1,0 +1,88 @@
+name: Build Group 12 Bank APK
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Set up Python 3.9
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.9'
+        
+    - name: Install system dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y git zip unzip openjdk-8-jdk
+        sudo apt-get install -y autoconf libtool pkg-config
+        sudo apt-get install -y zlib1g-dev libncurses5-dev
+        sudo apt-get install -y libncursesw5-dev libtinfo5
+        sudo apt-get install -y cmake libffi-dev libssl-dev
+        sudo apt-get install -y build-essential libssl-dev libffi-dev
+        sudo apt-get install -y libxml2-dev libxslt1-dev
+        
+    - name: Set up Android SDK
+      uses: android-actions/setup-android@v3
+      
+    - name: Install Python dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements_mobile.txt
+        
+    - name: Install buildozer
+      run: |
+        pip install buildozer
+        
+    - name: Test mobile app
+      run: |
+        python test_mobile.py
+        
+    - name: Build APK
+      run: |
+        buildozer android debug
+        
+    - name: Upload APK artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: group12bank-debug.apk
+        path: bin/*.apk
+        
+    - name: Create Release
+      if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+      uses: softprops/action-gh-release@v1
+      with:
+        files: bin/*.apk
+        tag_name: v1.0.0
+        name: Group 12 Bank APK v1.0.0
+        body: |
+          📱 Group 12 Bank Android APK
+          
+          ## Features
+          - ✅ User Authentication
+          - ✅ Account Management
+          - ✅ Money Transfer
+          - ✅ Transaction History
+          - ✅ Mobile-Optimized UI
+          
+          ## Installation
+          1. Download the APK file
+          2. Enable "Install from unknown sources" on your Android device
+          3. Install the APK
+          4. Launch Group 12 Bank
+          
+          ## Demo Credentials
+          - Username: demo
+          - Password: demo123
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
